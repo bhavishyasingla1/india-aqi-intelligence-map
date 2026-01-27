@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Real-time India AQI Calculator - See how many cigarettes you're breathing based on air quality index">
+    <title>India AQI × Cigarette Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Minimal Header -->
+    <header class="header">
+        <h1 class="title">India AQI Monitor</h1>
+    </header>
+
+    <!-- Map Container -->
+    <main class="map-container">
+        <svg id="india-map" viewBox="0 0 800 900"></svg>
+    </main>
+
+    <!-- Side Panel (Initially Hidden) -->
+    <aside id="side-panel" class="side-panel">
+        <button id="close-panel" class="close-btn">&times;</button>
+        <div class="panel-content">
+            <h2 id="panel-state-name" class="panel-title">Select a State</h2>
+            <div id="panel-data" class="panel-data hidden">
+                <div class="metric-container">
+                    <div class="metric-box">
+                        <span class="label">Cigarettes / Day</span>
+                        <span id="panel-cigarettes" class="value-large">0</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="label">Current AQI</span>
+                        <span id="panel-aqi" class="value-medium">0</span>
+                    </div>
+                </div>
+            </div>
+            <div id="panel-placeholder" class="panel-placeholder">
+                <p>Click on any state on the map to view detailed air quality analysis and cigarette equivalence data.
+                </p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-item active-source">Active Sources: <span id="active-sources-text">CPCB + WAQI</span></div>
+        <!-- Footer note hidden by default in JS -->
+        <div class="footer-item footer-note"></div>
+        <div class="footer-item footer-credit">Made by <a href="https://www.linkedin.com/in/bhavishyasingla1/"
+                target="_blank" rel="noopener noreferrer" class="footer-link">Bhavishya Singla</a></div>
+    </div>
+
+    <!-- D3.js for SVG map interactions -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
