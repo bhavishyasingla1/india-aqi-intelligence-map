@@ -17,11 +17,12 @@
 // Configuration - API Keys
 // =========================================
 
-// WAQI API Token - Get your free token from https://aqicn.org/data-platform/token/
-const WAQI_TOKEN = 'ff992c04fe07e110e36ede6250ef5f96e34eaa23';
+// No keys are stored in this repo. Each visitor adds their own free token on the page
+// and it stays in their browser (localStorage).
+const WAQI_TOKEN = localStorage.getItem('waqi_token') || '';
 
-// CPCB API Key - Government of India data.gov.in API
-const CPCB_API_KEY = '579b464db66ec23bdd0000017155175bbe82419f45a80eaa789c9701';
+// Optional: data.gov.in key for government (CPCB) readings
+const CPCB_API_KEY = localStorage.getItem('cpcb_key') || '';
 const CPCB_BASE_URL = 'https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69';
 
 // Cache duration in milliseconds (5 minutes)
@@ -414,6 +415,7 @@ function isStationInState(station, targetState) {
  * Filters for valid India stations in the target state
  */
 async function fetchWAQISearchResults(keyword, targetState = null) {
+    if (!WAQI_TOKEN) return [];
     try {
         const url = `https://api.waqi.info/search/?token=${WAQI_TOKEN}&keyword=${encodeURIComponent(keyword)}`;
         const response = await fetch(url);
@@ -541,6 +543,7 @@ async function fetchAQI(stateName) {
  * Uses official data.gov.in API
  */
 async function fetchCPCBAQI(stateName) {
+    if (!CPCB_API_KEY) return { error: true, message: 'No CPCB key added' };
     try {
         console.log(`🇮🇳 Fetching CPCB data for ${stateName}...`);
 
@@ -787,7 +790,11 @@ function openSidePanel(stateName, data) {
     if (data.error) {
         panelData.classList.add('hidden');
         panelPlaceholder.classList.remove('hidden');
-        panelPlaceholder.innerHTML = `<p>Data unavailable for ${stateName}</p>`;
+        if (!WAQI_TOKEN && !CPCB_API_KEY) {
+            showKeyForm();
+        } else {
+            panelPlaceholder.innerHTML = `<p>No live reading for ${stateName} right now.</p>`;
+        }
     } else {
         // Show Data
         panelPlaceholder.classList.add('hidden');
@@ -875,7 +882,7 @@ async function initMap() {
     const path = d3.geoPath().projection(projection);
 
     try {
-        const topoResponse = await fetch('https://raw.githubusercontent.com/geohacker/india/master/state/india_telengana.geojson');
+        const topoResponse = await fetch('data/india-states.json');
         const geoData = await topoResponse.json();
 
         svg.selectAll('.state')
@@ -1040,3 +1047,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Start preloading after a short delay to prioritize initial map render
     setTimeout(preloadAllStates, 200);
 });
+
+
+// =========================================
+// Free token form (saved only in this browser)
+// =========================================
+
+function showKeyForm() {
+    panelPlaceholder.innerHTML = `
+        <p>This map needs a free data token to show live readings.</p>
+        <form id="key-form" class="key-form">
+            <label for="waqi-token">WAQI token (<a href="https://aqicn.org/data-platform/token/" target="_blank" rel="noopener noreferrer">get one free</a>)</label>
+            <input id="waqi-token" type="text" autocomplete="off" required>
+            <label for="cpcb-key">data.gov.in key (optional)</label>
+            <input id="cpcb-key" type="text" autocomplete="off">
+            <button type="submit">Save and load the map</button>
+        </form>
+        <p class="key-note">Your token stays in this browser.</p>`;
+    document.getElementById('key-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        localStorage.setItem('waqi_token', document.getElementById('waqi-token').value.trim());
+        localStorage.setItem('cpcb_key', document.getElementById('cpcb-key').value.trim());
+        location.reload();
+    });
+}
