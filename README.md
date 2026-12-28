@@ -1,6 +1,6 @@
 # India AQI Map
 
-**Click any state in India to see how clean its air is, and how many cigarettes a day it equals.** It combines government (CPCB) readings with the World Air Quality Index project.
+**Explore station readings by state in India.** The map combines available CPCB and World Air Quality Index data.
 
 **[Open the map](https://bhavishyasingla1.github.io/india-aqi-intelligence-map/)**
 
@@ -18,8 +18,14 @@ You can also add a [data.gov.in](https://www.data.gov.in/) key to include govern
 ## How the numbers work
 
 - **AQI:** readings from all stations found in the state are averaged. Sources with more stations count more.
-- **Cigarettes:** `AQI / 22`. This is a rough picture, not medical advice. My [AQI to cigarettes calculator](https://github.com/bhavishyasingla1/AQI-to-Cigarette-calculator) uses a more exact method.
+- **Display formula** — The map divides the AQI number by 22. That calculation uses an index value directly. It does not measure PM2.5 concentration or personal exposure. The separate [calculator](https://github.com/bhavishyasingla1/AQI-to-Cigarette-calculator) first estimates a PM2.5 concentration from a US PM2.5 AQI input.
 - Results are kept for 5 minutes, so the page does not ask for the same data again and again.
+
+## Why two sources can give different results
+
+Suppose one source returns three stations averaging 80 and another returns one station at 120. Weighting by station count gives `(3 × 80 + 1 × 120) / 4 = 90`. Giving each source equal weight would give 100. The map uses the first approach.
+
+Check which sources returned readings and allow the five-minute cache to expire before comparing a refresh. This is a summary of available stations. Conditions near an individual station can differ.
 
 ## Run it on your computer
 
