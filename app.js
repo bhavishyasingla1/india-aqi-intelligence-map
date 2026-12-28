@@ -746,6 +746,7 @@ function getAQIClass(aqi) {
 
 const sidePanel = document.getElementById('side-panel');
 const closeBtn = document.getElementById('close-panel');
+let panelRequest = 0;
 const panelStateName = document.getElementById('panel-state-name');
 const panelCigarettes = document.getElementById('panel-cigarettes');
 const panelAQI = document.getElementById('panel-aqi');
@@ -776,7 +777,7 @@ function openSidePanel(stateName, data) {
 
     let borderColor = '#000000'; // Default black
 
-    if (!data.error && data.aqi) {
+    if (!data.error && data.aqi != null) {
         const aqiClass = getAQIClass(data.aqi);
         if (aqiClass === 'aqi-good') borderColor = borderColors['good'];
         else if (aqiClass === 'aqi-moderate') borderColor = borderColors['moderate'];
@@ -812,6 +813,7 @@ function openSidePanel(stateName, data) {
  * Close side panel
  */
 function closeSidePanel() {
+    ++panelRequest;
     sidePanel.classList.remove('open');
 }
 
@@ -819,6 +821,7 @@ function closeSidePanel() {
  * Simple number animation with easing
  */
 function animateValue(obj, start, end, duration) {
+    const request = panelRequest;
     if (isNaN(end)) {
         obj.textContent = end;
         return;
@@ -826,6 +829,7 @@ function animateValue(obj, start, end, duration) {
 
     let startTimestamp = null;
     const step = (timestamp) => {
+        if (request !== panelRequest) return;
         if (!startTimestamp) startTimestamp = timestamp;
         const progress = Math.min((timestamp - startTimestamp) / duration, 1);
 
@@ -984,10 +988,21 @@ async function handleStateClick(event, d) {
     // Read the normalized name we set in initMap
     const stateName = d3.select(this).attr('data-state') || d.properties.NAME_1 || d.properties.name || 'Unknown';
 
-    // Ensure we have data (might be cached from hover, or fetch if clicked fast)
-    const data = await fetchAQI(stateName);
-
-    openSidePanel(stateName, data);
+    const request = ++panelRequest;
+    panelStateName.textContent = stateName;
+    panelData.classList.add('hidden');
+    panelPlaceholder.textContent = 'Loading air quality…';
+    panelPlaceholder.classList.remove('hidden');
+    sidePanel.style.borderTopColor = '';
+    sidePanel.classList.add('open');
+    try {
+        const data = await fetchAQI(stateName);
+        if (request === panelRequest) openSidePanel(stateName, data);
+    } catch (error) {
+        if (request !== panelRequest) return;
+        panelPlaceholder.textContent = 'Could not load air quality. Select the state to retry.';
+        console.error('AQI request failed', error);
+    }
 }
 
 // =========================================
